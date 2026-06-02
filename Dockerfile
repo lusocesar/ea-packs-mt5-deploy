@@ -17,21 +17,11 @@ RUN apk add --no-cache \
     nodejs \
     npm
 
-# Instalar extensões PHP necessárias
+# Instalar extensões PHP que não vêm por defeito
 RUN docker-php-ext-install \
     bcmath \
-    ctype \
-    curl \
-    dom \
-    fileinfo \
-    filter \
     intl \
-    mbstring \
-    pdo \
     pdo_sqlite \
-    session \
-    tokenizer \
-    xml \
     zip
 
 # Instalar Composer
@@ -43,8 +33,8 @@ WORKDIR /app
 # Copiar ficheiros do projeto
 COPY . .
 
-# Instalar dependências PHP (ignorar requisitos de plataforma para evitar conflitos)
-RUN composer install --no-dev --optimize-autoloader --no-interaction --ignore-platform-req=ext-bcmath
+# Instalar dependências PHP
+RUN composer install --no-dev --optimize-autoloader --no-interaction
 
 # Instalar dependências Node.js e compilar assets
 RUN npm ci && npm run build
