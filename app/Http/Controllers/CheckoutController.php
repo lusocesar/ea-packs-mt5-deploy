@@ -1,0 +1,162 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Affiliate;
+use App\Models\AffiliateReferral;
+use App\Models\Order;
+use App\Models\Product;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Stripe\Stripe;
+use Stripe\Checkout\Session;
+
+class CheckoutController extends Controller
+{
+    public function __construct()
+    {
+        $key = config('services.stripe.secret');
+        if ($key && !str_contains($key, 'placeholder') && !str_contains($key, 'sk_test_***') && strlen($key) > 20) {
+            Stripe::setApiKey($key);
+        }
+    }
+
+    public function checkout(Request $request, string $locale, string $slug)
+    {
+        $product = Product::where('slug', $slug)->where('is_active', true)->firstOrFail();
+
+        // If user is not logged in, redirect to login with intended URL
+        if (!Auth::check()) {
+            session()->put('url.intended', route('checkout', ['locale' => $locale, 'slug' => $slug]));
+            return redirect()->route('login');
+        }
+
+        return view('checkout.confirm', compact('product', 'locale'));
+    }
+
+    public function process(Request $request, string $locale, string $slug)
+    {
+        $key = config('services.stripe.secret');
+        if (!$key || str_contains($key, 'placeholder') || str_contains($key, 'sk_test_***') || strlen($key) <= 20) {
+            return redirect()->route('products', ['locale' => $locale])
+                ->with('warning', __('O sistema de pagamento está temporariamente indisponível. Contacta o suporte para alternativas.'));
+        }
+
+        $request->validate([
+            'terms_accepted' => ['required', 'accepted'],
+            'risk_acknowledged' => ['required', 'accepted'],
+        ]);
+
+        $product = Product::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $user = Auth::user();
+
+        // Ensure Stripe customer exists
+        if (!$user->stripe_id) {
+            $user->createAsStripeCustomer();
+        }
+
+        $session = Session::create([
+            'customer' => $user->stripe_id,
+            'payment_method_types' => ['card'],
+            'line_items' => [[
+                'price_data' => [
+                    'currency' => 'eur',
+                    'product_data' => [
+                        'name' => $product->localized_name,
+                        'description' => $product->localized_description,
+                    ],
+                    'unit_amount' => $product->price_cents,
+                ],
+                'quantity' => 1,
+            ]],
+            'mode' => 'payment',
+            'success_url' => route('checkout.success', ['locale' => $locale]) . '?session_id={CHECKOUT_SESSION_ID}',
+            'cancel_url' => route('checkout.cancel', ['locale' => $locale]) . '?session_id={CHECKOUT_SESSION_ID}',
+            'metadata' => [
+                'product_id' => $product->id,
+                'product_slug' => $product->slug,
+                'user_id' => $user->id,
+            ],
+        ]);
+
+        // Check for affiliate cookie
+        $affiliateCode = $request->cookie('affiliate_code');
+        $affiliate = null;
+        $commissionCents = null;
+
+        if ($affiliateCode) {
+            $affiliate = Affiliate::active()->where('code', $affiliateCode)->first();
+            if ($affiliate && $affiliate->user_id !== $user->id) {
+                $commissionCents = $affiliate->calculateCommission($product->price_cents);
+            }
+        }
+
+        $order = Order::create([
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+            'status' => 'pending',
+            'stripe_session_id' => $session->id,
+            'affiliate_id' => $affiliate?->id,
+            'affiliate_code_used' => $affiliateCode,
+            'affiliate_commission_cents' => $commissionCents,
+        ]);
+
+        return redirect($session->url);
+    }
+
+    public function success(Request $request, string $locale)
+    {
+        $sessionId = $request->get('session_id');
+        $session = null;
+
+        if ($sessionId) {
+            try {
+                $session = Session::retrieve($sessionId);
+            } catch (\Exception $e) {
+                // silently fail, still show success page
+            }
+        }
+
+        if ($session && $session->payment_status === 'paid') {
+            $order = Order::where('stripe_session_id', $sessionId)->first();
+            if ($order && $order->status !== 'paid') {
+                $order->update(['status' => 'paid', 'paid_at' => now()]);
+
+                // Create affiliate referral if applicable
+                if ($order->affiliate_id && $order->affiliate_commission_cents) {
+                    AffiliateReferral::create([
+                        'affiliate_id' => $order->affiliate_id,
+                        'order_id' => $order->id,
+                        'referred_user_id' => $order->user_id,
+                        'commission_cents' => $order->affiliate_commission_cents,
+                        'status' => 'pending',
+                    ]);
+
+                    // Update affiliate earnings
+                    $affiliate = Affiliate::find($order->affiliate_id);
+                    if ($affiliate) {
+                        $affiliate->addEarnings($order->affiliate_commission_cents);
+                    }
+                }
+
+                event(new \App\Events\OrderPaid($order));
+            }
+        }
+
+        return view('checkout.success', compact('session', 'locale'));
+    }
+
+    public function cancel(Request $request, string $locale)
+    {
+        $sessionId = $request->get('session_id');
+
+        if ($sessionId) {
+            $order = Order::where('stripe_session_id', $sessionId)->first();
+            if ($order) {
+                $order->update(['status' => 'cancelled']);
+            }
+        }
+
+        return view('checkout.cancel', compact('locale'));
+    }
+}
