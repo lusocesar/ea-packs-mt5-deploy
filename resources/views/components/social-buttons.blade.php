@@ -3,10 +3,10 @@
     <a href="{{ route('social.redirect', ['provider' => 'auth0']) }}"
        class="flex items-center justify-center gap-3 w-full bg-[#635DFF] hover:bg-[#564fd9] text-white font-medium text-sm py-3 px-4 rounded transition">
         <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-            <path d="M21.4 10.2c-.3-1-.8-1.9-1.5-2.7-.7-.8-1.5-1.4-2.5-1.9-1-.4-2-.7-3.1-.7H9.7c-1.1 0-2.1.2-3.1.7-1 .4-1.8 1.1-2.5 1.9-.7.8-1.2 1.7-1.5 2.7-.3 1-.5 2.1-.5 3.2s.2 2.2.5 3.2c.3 1 .8 1.9 1.5 2.7.7.8 1.5 1.4 2.5 1.9 1 .4 2 .7 3.1.7h4.6c1.1 0 2.1-.2 3.1-.7 1-.4 1.8-1.1 2.5-1.9.7-.8 1.2-1.7 1.5-2.7.3-1 .5-2.1.5-3.2s-.2-2.2-.5-3.2zM12 17.5c-3 0-5.5-2.5-5.5-5.5S9 6.5 12 6.5s5.5 2.5 5.5 5.5-2.5 5.5-5.5 5.5z"/>
-            <path d="M12 8.5c-1.9 0-3.5 1.6-3.5 3.5s1.6 3.5 3.5 3.5 3.5-1.6 3.5-3.5-1.6-3.5-3.5-3.5z"/>
+            <path d="M12 2L2 19h20L12 2zm0 3.5l6.5 11.5h-13L12 5.5z"/>
+            <path d="M12 9l-3 5.5h6L12 9z"/>
         </svg>
-        {{ __('Entrar com Auth0') }}
+        {{ __('Entrar com Email/Social') }}
     </a>
 
     {{-- Google --}}

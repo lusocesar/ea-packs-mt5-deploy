@@ -7,7 +7,7 @@ use Illuminate\View\View;
 
 class DropController extends Controller
 {
-    public function __invoke(Request $request): View
+    public function __invoke(): View
     {
         $drops = []; // Placeholder for future drops
         return view('drops', compact('drops'));

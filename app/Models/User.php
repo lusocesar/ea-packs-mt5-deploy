@@ -25,6 +25,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(License::class);
     }
 
+    public function affiliate(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Affiliate::class);
+    }
+
     /**
      * The attributes that are mass assignable.
      *
@@ -66,7 +71,10 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'social_email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
+            'terms_accepted_at' => 'datetime',
         ];
     }
 }

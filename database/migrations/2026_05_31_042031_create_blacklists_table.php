@@ -14,7 +14,7 @@ return new class extends Migration
             $table->string('value');
             $table->text('reason')->nullable();
             $table->foreignId('banned_by')->nullable()->constrained('users')->onDelete('set null');
-            $table->timestamp('banned_at');
+            $table->timestamp('banned_at')->useCurrent();
             $table->timestamps();
 
             $table->index(['type', 'value']);

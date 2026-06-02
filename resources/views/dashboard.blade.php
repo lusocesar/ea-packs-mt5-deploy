@@ -17,16 +17,16 @@
                     <div class="text-ash-dark text-xs font-mono uppercase tracking-wider mt-2">{{ __('Compras') }}</div>
                 </div>
                 <div class="card-void corner-cut p-6 text-center">
-                    <div class="stat-number text-3xl">{{ $stats['downloads'] }}</div>
-                    <div class="text-ash-dark text-xs font-mono uppercase tracking-wider mt-2">{{ __('Downloads') }}</div>
-                </div>
-                <div class="card-void corner-cut p-6 text-center">
                     <div class="stat-number text-3xl">{{ $stats['days_since_registration'] }}</div>
                     <div class="text-ash-dark text-xs font-mono uppercase tracking-wider mt-2">{{ __('Dias de Campanha') }}</div>
                 </div>
                 <div class="card-void corner-cut p-6 text-center">
                     <div class="stat-number text-3xl">{{ $stats['active_license'] ? '✓' : '—' }}</div>
                     <div class="text-ash-dark text-xs font-mono uppercase tracking-wider mt-2">{{ __('Licença Ativa') }}</div>
+                </div>
+                <div class="card-void corner-cut p-6 text-center">
+                    <div class="stat-number text-3xl">{{ $stats['downloads'] }}</div>
+                    <div class="text-ash-dark text-xs font-mono uppercase tracking-wider mt-2">{{ __('Downloads') }}</div>
                 </div>
             </div>
 

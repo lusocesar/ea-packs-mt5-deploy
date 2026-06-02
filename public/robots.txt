@@ -1,2 +1,15 @@
 User-agent: *
-Disallow:
+Allow: /
+
+# Private areas
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /library
+Disallow: /checkout/
+Disallow: /license/
+Disallow: /affiliate/
+Disallow: /auth/
+Disallow: /api/
+
+# Sitemap
+Sitemap: https://eapacksmt5.com/sitemap.xml

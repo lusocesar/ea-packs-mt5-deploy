@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(App\Http\Middleware\TrackAffiliate::class);
         $middleware->alias([
             'purchased' => App\Http\Middleware\EnsureProductPurchased::class,
+            'apikey' => App\Http\Middleware\VerifyApiKey::class,
+            'admin' => App\Http\Middleware\IsAdmin::class,
+            'terms' => App\Http\Middleware\EnsureTermsAccepted::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

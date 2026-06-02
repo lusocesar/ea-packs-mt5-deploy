@@ -54,6 +54,7 @@ class BuildLicense extends Command
         $templateContent = str_replace('REPLACE_PRODUCT_ID', (string) $license->product_id, $templateContent);
         $templateContent = str_replace('REPLACE_SERVER_URL', config('app.url', 'https://eapacksmt5.com').'/api/license/validate', $templateContent);
         $templateContent = str_replace('REPLACE_ACCOUNT_NUMBERS', implode(', ', $accountNumbers), $templateContent);
+        $templateContent = str_replace('REPLACE_BUILD_TIMESTAMP', now()->toIso8601String(), $templateContent);
 
         // Broker servers — se existirem na licença, senão array vazio
         $brokers = $license->broker_servers ?? [];
@@ -144,21 +145,16 @@ class BuildLicense extends Command
     }
 
     /**
-     * Inject EAPacksValidateLicense() call at the start of OnInit().
+     * Inject validation call at the start of OnInit().
      */
     private function injectValidationCall(string $content): string
     {
         $validationCode = <<<'MQL5'
 
-    // --- EAPacks License Validation ---
-    if(!EAPacksValidateLicense()) {
-        return INIT_FAILED;
-    }
-    // --- End License Validation ---
+    if(!_z0()){return INIT_FAILED;}
 
 MQL5;
 
-        // Match "int OnInit() {" or "int OnInit(void) {" etc.
         $pattern = '/(int\s+OnInit\s*\([^)]*\)\s*\{)(\s*)/';
         $replacement = '$1' . $validationCode . '$2';
         $content = preg_replace($pattern, $replacement, $content, 1);
@@ -167,19 +163,16 @@ MQL5;
     }
 
     /**
-     * Inject EAPacksCheckpoint() call at the start of OnTick().
+     * Inject checkpoint at the start of OnTick().
      */
     private function injectCheckpoint(string $content): string
     {
         $checkpointCode = <<<'MQL5'
 
-    // --- EAPacks License Checkpoint ---
-    EAPacksCheckpoint();
-    // --- End License Checkpoint ---
+    _q0();
 
 MQL5;
 
-        // Match "void OnTick() {" or similar
         $pattern = '/(void\s+OnTick\s*\(\)\s*\{)(\s*)/';
         $replacement = '$1' . $checkpointCode . '$2';
         $content = preg_replace($pattern, $replacement, $content, 1);

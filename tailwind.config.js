@@ -32,8 +32,8 @@ export default {
                     dark: '#a0853a',
                 },
                 blood: {
-                    DEFAULT: '#8b1a1a',
-                    light: '#a82a2a',
+                    DEFAULT: '#b52a2a',
+                    light: '#cc3a3a',
                 },
                 bone: {
                     DEFAULT: '#e8e0d0',

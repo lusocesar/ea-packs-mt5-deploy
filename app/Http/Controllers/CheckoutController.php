@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Stripe\Stripe;
 use Stripe\Checkout\Session;
 
@@ -118,28 +119,33 @@ class CheckoutController extends Controller
         }
 
         if ($session && $session->payment_status === 'paid') {
-            $order = Order::where('stripe_session_id', $sessionId)->first();
+            $order = Order::with(['user', 'product'])
+                ->where('stripe_session_id', $sessionId)
+                ->first();
+
             if ($order && $order->status !== 'paid') {
-                $order->update(['status' => 'paid', 'paid_at' => now()]);
+                DB::transaction(function () use ($order) {
+                    $order->update(['status' => 'paid', 'paid_at' => now()]);
 
-                // Create affiliate referral if applicable
-                if ($order->affiliate_id && $order->affiliate_commission_cents) {
-                    AffiliateReferral::create([
-                        'affiliate_id' => $order->affiliate_id,
-                        'order_id' => $order->id,
-                        'referred_user_id' => $order->user_id,
-                        'commission_cents' => $order->affiliate_commission_cents,
-                        'status' => 'pending',
-                    ]);
+                    // Create affiliate referral if applicable
+                    if ($order->affiliate_id && $order->affiliate_commission_cents) {
+                        AffiliateReferral::create([
+                            'affiliate_id' => $order->affiliate_id,
+                            'order_id' => $order->id,
+                            'referred_user_id' => $order->user_id,
+                            'commission_cents' => $order->affiliate_commission_cents,
+                            'status' => 'pending',
+                        ]);
 
-                    // Update affiliate earnings
-                    $affiliate = Affiliate::find($order->affiliate_id);
-                    if ($affiliate) {
-                        $affiliate->addEarnings($order->affiliate_commission_cents);
+                        // Update affiliate earnings
+                        $affiliate = Affiliate::find($order->affiliate_id);
+                        if ($affiliate) {
+                            $affiliate->addEarnings($order->affiliate_commission_cents);
+                        }
                     }
-                }
 
-                event(new \App\Events\OrderPaid($order));
+                    event(new \App\Events\OrderPaid($order));
+                });
             }
         }
 
@@ -158,5 +164,63 @@ class CheckoutController extends Controller
         }
 
         return view('checkout.cancel', compact('locale'));
+    }
+
+    /**
+     * Handle Stripe webhook events.
+     */
+    public function webhook(Request $request)
+    {
+        $payload = $request->getContent();
+        $sigHeader = $request->header('Stripe-Signature');
+        $secret = config('services.stripe.webhook_secret');
+
+        try {
+            $event = \Stripe\Webhook::constructEvent($payload, $sigHeader, $secret);
+        } catch (\Exception $e) {
+            return response('Invalid signature', 400);
+        }
+
+        if ($event->type === 'checkout.session.completed') {
+            $session = $event->data->object;
+            $this->fulfillOrder($session->id);
+        }
+
+        return response('Webhook handled', 200);
+    }
+
+    /**
+     * Fulfill an order after payment confirmation.
+     */
+    private function fulfillOrder(string $sessionId): void
+    {
+        $order = Order::with(['user', 'product'])
+            ->where('stripe_session_id', $sessionId)
+            ->first();
+
+        if (! $order || $order->status === 'paid') {
+            return;
+        }
+
+        DB::transaction(function () use ($order) {
+            $order->update(['status' => 'paid', 'paid_at' => now()]);
+
+            if ($order->affiliate_id && $order->affiliate_commission_cents) {
+                AffiliateReferral::create([
+                    'affiliate_id' => $order->affiliate_id,
+                    'order_id' => $order->id,
+                    'referred_user_id' => $order->user_id,
+                    'commission_cents' => $order->affiliate_commission_cents,
+                    'status' => 'pending',
+                ]);
+
+                $affiliate = Affiliate::find($order->affiliate_id);
+                if ($affiliate) {
+                    $affiliate->addEarnings($order->affiliate_commission_cents);
+                }
+            }
+
+            event(new \App\Events\OrderPaid($order));
+        });
     }
 }

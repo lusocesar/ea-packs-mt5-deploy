@@ -132,6 +132,7 @@ class SocialAuthController extends Controller
                 'provider_id' => $socialUser->getId(),
                 'avatar' => $socialUser->getAvatar(),
                 'email_verified_at' => now(),
+                // terms_accepted_at stays null — middleware will force acceptance
             ]);
         }
 
@@ -140,7 +141,7 @@ class SocialAuthController extends Controller
             $user->update(['avatar' => $socialUser->getAvatar()]);
         }
 
-        Auth::login($user, true);
+        Auth::login($user, false);
 
         // Clear any pending affiliate code from session
         session()->forget('pending_affiliate_code');

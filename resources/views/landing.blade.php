@@ -31,7 +31,7 @@
                         </span>
                     </div>
 
-                    <h1 class="text-5xl sm:text-6xl lg:text-7xl font-serif font-bold text-bone leading-[0.95] mb-6">
+                    <h1 class="text-5xl sm:text-6xl lg:text-7xl font-serif font-bold text-bone leading-tight mb-6">
                         {{ __('O Mercado') }}<br>
                         <span class="text-gradient">{{ __('Não Perdoa') }}</span><br>
                         <span class="text-ash text-4xl sm:text-5xl lg:text-6xl italic font-normal">{{ __('os Despreparados') }}</span>
@@ -54,7 +54,7 @@
                     </div>
 
                     <!-- Stats row -->
-                    <div class="flex flex-wrap gap-8">
+                    <div class="grid grid-cols-3 gap-4 sm:gap-8">
                         <div>
                             <div class="stat-number text-3xl">1.247</div>
                             <div class="text-ash-dark text-xs font-mono uppercase tracking-wider mt-1">{{ __('Traders Equipados') }}</div>
@@ -76,7 +76,7 @@
                         <!-- Main card -->
                         <div class="card-void p-8 corner-cut relative z-10">
                             <div class="flex items-center gap-3 mb-6">
-                                <div class="w-2 h-2 bg-amber rounded-full animate-pulse"></div>
+                                <div class="w-2 h-2 bg-amber rounded-full animate-pulse-slow"></div>
                                 <span class="font-mono text-xs text-amber uppercase tracking-widest">{{ __('Sinal de Combate Ativo') }}</span>
                             </div>
                             <div class="space-y-4">
@@ -112,7 +112,7 @@
                 <div class="lg:hidden mt-8">
                     <div class="card-void p-6 corner-cut">
                         <div class="flex items-center gap-3 mb-4">
-                            <div class="w-2 h-2 bg-amber rounded-full animate-pulse"></div>
+                            <div class="w-2 h-2 bg-amber rounded-full animate-pulse-slow"></div>
                             <span class="font-mono text-xs text-amber uppercase tracking-widest">{{ __('Sinal de Combate Ativo') }}</span>
                         </div>
                         <div class="grid grid-cols-3 gap-4 mb-4">
@@ -311,7 +311,7 @@
                     </h2>
                 </div>
                 <div class="flex items-center gap-3">
-                    <span class="w-2 h-2 bg-blood rounded-full animate-pulse"></span>
+                    <span class="w-2 h-2 bg-blood rounded-full animate-pulse-slow"></span>
                     <span class="text-blood font-mono text-xs uppercase tracking-wider">{{ __('Apenas 47 licenças restantes Q2') }}</span>
                 </div>
             </div>

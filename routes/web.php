@@ -1,5 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAffiliateController;
+use App\Http\Controllers\Admin\AdminBlacklistController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminLicenseController;
+use App\Http\Controllers\Admin\AdminOrderController;
+use App\Http\Controllers\Admin\AdminProductController;
 use App\Http\Controllers\AffiliateController;
 use App\Http\Controllers\Api\LicenseController as ApiLicenseController;
 use App\Http\Controllers\CheckoutController;
@@ -66,7 +72,7 @@ Route::prefix('{locale}')
         Route::post('/checkout/{slug}', [CheckoutController::class, 'process'])->name('checkout.process');
         Route::get('/checkout/{slug}', [CheckoutController::class, 'checkout'])->name('checkout');
 
-        Route::middleware('auth')->group(function () {
+        Route::middleware(['auth', 'terms'])->group(function () {
             Route::get('/dashboard', DashboardController::class)->middleware(['verified'])->name('dashboard');
             Route::get('/biblioteca', LibraryController::class)->name('library');
             Route::get('/drops', DropController::class)->name('drops');
@@ -76,7 +82,9 @@ Route::prefix('{locale}')
             Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
             Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
             Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-            Route::get('/profile/export', [ProfileController::class, 'export'])->name('profile.export');
+            Route::get('/profile/export', [ProfileController::class, 'export'])
+                ->middleware('throttle:5,1')
+                ->name('profile.export');
 
             // License routes
             Route::post('/licenca/gerar/{order}', [LicenseController::class, 'generate'])->name('license.generate');
@@ -86,8 +94,21 @@ Route::prefix('{locale}')
             // Affiliate routes
             Route::get('/afiliado', [AffiliateController::class, 'index'])->name('affiliate.dashboard');
             Route::post('/afiliado/juntar', [AffiliateController::class, 'join'])->name('affiliate.join');
+
+            // Terms acceptance (required for social login users)
+            Route::get('/termos/aceitar', function () {
+                return view('auth.terms-accept');
+            })->name('terms.accept');
+            Route::post('/termos/aceitar', function (\Illuminate\Http\Request $request) {
+                $request->validate(['terms_accepted' => 'required|accepted']);
+                $request->user()->update(['terms_accepted_at' => now()]);
+                return redirect()->route('dashboard', ['locale' => app()->getLocale()]);
+            })->name('terms.accept.store');
         });
     });
+
+// Stripe webhook (outside locale prefix)
+Route::post('/stripe/webhook', [CheckoutController::class, 'webhook'])->name('stripe.webhook');
 
 // Redirect root to detected locale
 Route::get('/', function (\Illuminate\Http\Request $request) {
@@ -108,5 +129,28 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
     // 3. Default to Portuguese
     return redirect('/pt');
 });
+
+// Admin routes (no locale prefix)
+Route::prefix('admin')
+    ->middleware(['auth', 'admin'])
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+        Route::resource('products', AdminProductController::class)->except(['show']);
+
+        Route::get('licenses', [AdminLicenseController::class, 'index'])->name('licenses.index');
+        Route::get('licenses/{license}', [AdminLicenseController::class, 'show'])->name('licenses.show');
+        Route::post('licenses/{license}/revoke', [AdminLicenseController::class, 'revoke'])->name('licenses.revoke');
+        Route::post('licenses/{license}/reactivate', [AdminLicenseController::class, 'reactivate'])->name('licenses.reactivate');
+
+        Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
+
+        Route::get('affiliates', [AdminAffiliateController::class, 'index'])->name('affiliates.index');
+
+        Route::get('blacklist', [AdminBlacklistController::class, 'index'])->name('blacklist.index');
+        Route::post('blacklist', [AdminBlacklistController::class, 'store'])->name('blacklist.store');
+        Route::delete('blacklist/{blacklist}', [AdminBlacklistController::class, 'destroy'])->name('blacklist.destroy');
+    });
 
 require __DIR__.'/auth.php';

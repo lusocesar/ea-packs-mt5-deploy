@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class Affiliate extends Model
 {
@@ -12,9 +14,6 @@ class Affiliate extends Model
         'user_id',
         'code',
         'commission_rate',
-        'total_earnings_cents',
-        'total_referrals',
-        'balance_cents',
         'is_active',
         'paypal_email',
     ];
@@ -54,15 +53,17 @@ class Affiliate extends Model
 
     public function addEarnings(int $commissionCents): void
     {
-        $this->increment('total_earnings_cents', $commissionCents);
-        $this->increment('balance_cents', $commissionCents);
-        $this->increment('total_referrals');
+        DB::transaction(function () use ($commissionCents) {
+            $this->increment('total_earnings_cents', $commissionCents);
+            $this->increment('balance_cents', $commissionCents);
+            $this->increment('total_referrals');
+        });
     }
 
     public static function generateCode(): string
     {
         do {
-            $code = strtoupper(substr(md5(uniqid()), 0, 8));
+            $code = strtoupper(Str::random(8));
         } while (self::where('code', $code)->exists());
 
         return $code;

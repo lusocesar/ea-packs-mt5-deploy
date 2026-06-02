@@ -16,7 +16,8 @@ class TrackAffiliate
     {
         $code = $request->query('ref');
 
-        if ($code) {
+        // Validate format before querying DB (prevent DoS)
+        if ($code && is_string($code) && preg_match('/^[a-zA-Z0-9_-]{1,20}$/', $code)) {
             $affiliate = Affiliate::active()->where('code', $code)->first();
             if ($affiliate) {
                 // Store in cookie for 30 days

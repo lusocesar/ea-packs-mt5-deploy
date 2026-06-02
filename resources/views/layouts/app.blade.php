@@ -12,8 +12,8 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <title>{{ __('EApacksMT5') }}</title>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800|playfair-display:400,700,900,400i|jetbrains-mono:400,500,700&display=swap" rel="stylesheet" />
     @if(in_array(app()->getLocale(), ['ar', 'ru']))
     <link href="https://fonts.bunny.net/css?family=noto-sans-arabic:400,500,600,700&display=swap" rel="stylesheet" />
     @endif
@@ -57,20 +57,20 @@
                             $currentLocale = app()->getLocale();
                             $currentConfig = $localeConfig[$currentLocale] ?? $localeConfig['pt'];
                         @endphp
-                        <button id="lang-btn" class="text-ash-light hover:text-amber font-mono text-xs tracking-wider transition flex items-center gap-2">
-                            <span class="text-base">{{ $currentConfig['flag'] }}</span>
+                        <button id="lang-btn" class="text-ash-light hover:text-amber font-mono text-xs tracking-wider transition flex items-center gap-2" aria-haspopup="listbox" aria-expanded="false" aria-controls="lang-menu">
+                            <span class="text-base" aria-hidden="true">{{ $currentConfig['flag'] }}</span>
                             <span>{{ $currentConfig['native'] }}</span>
-                            <svg id="lang-arrow" class="w-3 h-3 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            <svg id="lang-arrow" class="w-3 h-3 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         </button>
-                        <div id="lang-menu" class="hidden absolute right-0 mt-3 w-52 bg-void-light border border-amber/10 rounded shadow-2xl py-1 z-50">
+                        <div id="lang-menu" class="hidden absolute right-0 mt-3 w-52 bg-void-light border border-amber/10 rounded shadow-2xl py-1 z-50" role="listbox" aria-hidden="true">
                             @foreach($localeConfig as $code => $config)
                                 @if($code !== $currentLocale)
                                     @php
                                         $path = substr(request()->path(), strlen($currentLocale));
                                         $path = ltrim($path, '/');
                                     @endphp
-                                    <a href="{{ url('/' . $code . '/' . $path) }}" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-amber/5 hover:text-amber transition">
-                                        <span class="text-base">{{ $config['flag'] }}</span>
+                                    <a href="{{ url('/' . $code . '/' . $path) }}" role="option" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-amber/5 hover:text-amber transition">
+                                        <span class="text-base" aria-hidden="true">{{ $config['flag'] }}</span>
                                         <span>{{ $config['native'] }}</span>
                                     </a>
                                 @endif
@@ -82,16 +82,19 @@
                         <a href="{{ route('dashboard', ['locale' => app()->getLocale()]) }}" class="text-ash-light hover:text-amber text-sm font-medium transition">{{ __('Central de Comando') }}</a>
                         <a href="{{ route('library', ['locale' => app()->getLocale()]) }}" class="text-ash-light hover:text-amber text-sm font-medium transition">{{ __('Biblioteca') }}</a>
                         <div class="relative" id="user-dropdown">
-                            <button id="user-btn" class="text-ash-light hover:text-amber text-sm font-medium transition flex items-center gap-1">
+                            <button id="user-btn" class="text-ash-light hover:text-amber text-sm font-medium transition flex items-center gap-1" aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu">
                                 {{ Auth::user()->name }}
-                                <svg id="user-arrow" class="w-3 h-3 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                <svg id="user-arrow" class="w-3 h-3 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                             </button>
-                            <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 bg-void-light border border-amber/10 rounded shadow-2xl py-1 z-50">
-                                <a href="{{ route('profile.edit', ['locale' => app()->getLocale()]) }}" class="block px-4 py-2 text-sm text-ash-light hover:text-amber hover:bg-amber/5 transition">{{ __('Definições') }}</a>
-                                <a href="{{ route('affiliate.dashboard', ['locale' => app()->getLocale()]) }}" class="block px-4 py-2 text-sm text-ash-light hover:text-amber hover:bg-amber/5 transition">{{ __('Afiliado') }}</a>
-                                <form method="POST" action="{{ route('logout') }}" class="block">
+                            <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 bg-void-light border border-amber/10 rounded shadow-2xl py-1 z-50" role="menu" aria-hidden="true">
+                                <a href="{{ route('profile.edit', ['locale' => app()->getLocale()]) }}" role="menuitem" class="block px-4 py-2 text-sm text-ash-light hover:text-amber hover:bg-amber/5 transition">{{ __('Definições') }}</a>
+                                <a href="{{ route('affiliate.dashboard', ['locale' => app()->getLocale()]) }}" role="menuitem" class="block px-4 py-2 text-sm text-ash-light hover:text-amber hover:bg-amber/5 transition">{{ __('Afiliado') }}</a>
+                                @if(Auth::user()->is_admin)
+                                    <a href="{{ route('admin.dashboard') }}" role="menuitem" class="block px-4 py-2 text-sm text-amber hover:text-amber-light hover:bg-amber/5 transition font-medium">Admin</a>
+                                @endif
+                                <form method="POST" action="{{ route('logout') }}" class="block" role="none">
                                     @csrf
-                                    <button type="submit" class="w-full text-left px-4 py-2 text-sm text-ash-light hover:text-blood hover:bg-blood/5 transition">{{ __('Sair') }}</button>
+                                    <button type="submit" role="menuitem" class="w-full text-left px-4 py-2 text-sm text-ash-light hover:text-blood hover:bg-blood/5 transition">{{ __('Sair') }}</button>
                                 </form>
                             </div>
                         </div>
@@ -108,7 +111,7 @@
             </div>
         </div>
         <!-- Mobile menu -->
-        <div id="mobile-menu" class="hidden md:hidden bg-void-light border-t border-amber/10">
+        <div id="mobile-menu" class="hidden md:hidden bg-void-light border-t border-amber/10" aria-hidden="true">
             <div class="px-4 py-3 space-y-2">
                 <a href="{{ route('products', ['locale' => app()->getLocale()]) }}" class="block text-ash-light hover:text-amber text-sm uppercase tracking-wide">{{ __('Arsenal') }}</a>
                 <a href="{{ route('tutoriais', ['locale' => app()->getLocale()]) }}" class="block text-ash-light hover:text-amber text-sm uppercase tracking-wide">{{ __('Academia') }}</a>
@@ -135,6 +138,9 @@
                     <a href="{{ route('dashboard', ['locale' => app()->getLocale()]) }}" class="block text-ash-light hover:text-amber text-sm">{{ __('Central de Comando') }}</a>
                     <a href="{{ route('library', ['locale' => app()->getLocale()]) }}" class="block text-ash-light hover:text-amber text-sm">{{ __('Biblioteca') }}</a>
                     <a href="{{ route('profile.edit', ['locale' => app()->getLocale()]) }}" class="block text-ash-light hover:text-amber text-sm">{{ __('Definições') }}</a>
+                    @if(Auth::user()->is_admin)
+                        <a href="{{ route('admin.dashboard') }}" class="block text-amber hover:text-amber-light text-sm font-medium">Admin</a>
+                    @endif
                     <form method="POST" action="{{ route('logout') }}" class="block">
                         @csrf
                         <button type="submit" class="text-ash-light hover:text-blood text-sm">{{ __('Sair') }}</button>
@@ -146,26 +152,29 @@
         </div>
     </nav>
 
-    <main class="pt-16 pb-24 md:pb-0">
+    <!-- Skip to content link -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-amber focus:text-void focus:px-4 focus:py-2 focus:rounded focus:font-bold focus:text-sm">{{ __('Saltar para conteúdo') }}</a>
+
+    <main id="main-content" class="pt-16 pb-24 md:pb-0">
         <!-- Flash Messages -->
         @if (session('success'))
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-                <div class="bg-green-900/20 border border-green-500/30 text-green-300 px-4 py-3 rounded corner-cut">
+                <div class="bg-green-900/20 border border-green-500/30 text-green-300 px-4 py-3 rounded corner-cut" role="alert" aria-live="polite">
                     {{ session('success') }}
                 </div>
             </div>
         @endif
         @if (session('warning'))
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-                <div class="bg-amber-900/20 border border-amber-500/30 text-amber-300 px-4 py-3 rounded corner-cut flex items-start gap-3">
-                    <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <div class="bg-amber-900/20 border border-amber-500/30 text-amber-300 px-4 py-3 rounded corner-cut flex items-start gap-3" role="alert" aria-live="polite">
+                    <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                     <span>{{ session('warning') }}</span>
                 </div>
             </div>
         @endif
         @if (session('error'))
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-                <div class="bg-blood/20 border border-blood/30 text-blood px-4 py-3 rounded corner-cut">
+                <div class="bg-blood/20 border border-blood/30 text-blood px-4 py-3 rounded corner-cut" role="alert" aria-live="assertive">
                     {{ session('error') }}
                 </div>
             </div>
@@ -226,27 +235,27 @@
     <!-- Bottom Navigation (mobile only) -->
     <nav id="bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-void-light/95 backdrop-blur-md border-t border-amber/10 safe-area-pb transition-transform duration-300">
         <div class="flex justify-around items-center h-16">
-            <a href="{{ route('home', ['locale' => app()->getLocale()]) }}" class="flex flex-col items-center gap-0.5 text-ash-light hover:text-amber transition min-w-[64px] py-1">
+            <a href="{{ route('home', ['locale' => app()->getLocale()]) }}" class="flex flex-col items-center gap-0.5 text-ash-light hover:text-amber transition min-w-[64px] py-2">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                <span class="text-[10px] font-medium">{{ __('Início') }}</span>
+                <span class="text-xs font-medium">{{ __('Início') }}</span>
             </a>
-            <a href="{{ route('products', ['locale' => app()->getLocale()]) }}" class="flex flex-col items-center gap-0.5 text-ash-light hover:text-amber transition min-w-[64px] py-1">
+            <a href="{{ route('products', ['locale' => app()->getLocale()]) }}" class="flex flex-col items-center gap-0.5 text-ash-light hover:text-amber transition min-w-[64px] py-2">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                <span class="text-[10px] font-medium">{{ __('Arsenal') }}</span>
+                <span class="text-xs font-medium">{{ __('Arsenal') }}</span>
             </a>
-            <a href="{{ route('tutoriais', ['locale' => app()->getLocale()]) }}" class="flex flex-col items-center gap-0.5 text-ash-light hover:text-amber transition min-w-[64px] py-1">
+            <a href="{{ route('tutoriais', ['locale' => app()->getLocale()]) }}" class="flex flex-col items-center gap-0.5 text-ash-light hover:text-amber transition min-w-[64px] py-2">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span class="text-[10px] font-medium">{{ __('Academia') }}</span>
+                <span class="text-xs font-medium">{{ __('Academia') }}</span>
             </a>
             @auth
-                <a href="{{ route('dashboard', ['locale' => app()->getLocale()]) }}" class="flex flex-col items-center gap-0.5 text-ash-light hover:text-amber transition min-w-[64px] py-1">
+                <a href="{{ route('dashboard', ['locale' => app()->getLocale()]) }}" class="flex flex-col items-center gap-0.5 text-ash-light hover:text-amber transition min-w-[64px] py-2">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                    <span class="text-[10px] font-medium">{{ __('Conta') }}</span>
+                    <span class="text-xs font-medium">{{ __('Conta') }}</span>
                 </a>
             @else
-                <a href="{{ route('login') }}" class="flex flex-col items-center gap-0.5 text-ash-light hover:text-amber transition min-w-[64px] py-1">
+                <a href="{{ route('login') }}" class="flex flex-col items-center gap-0.5 text-ash-light hover:text-amber transition min-w-[64px] py-2">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                    <span class="text-[10px] font-medium">{{ __('Entrar') }}</span>
+                    <span class="text-xs font-medium">{{ __('Entrar') }}</span>
                 </a>
             @endauth
         </div>
@@ -264,7 +273,7 @@
     <script src="{{ asset('js/pwa.js') }}"></script>
 
     <!-- Cookie Banner -->
-    <div id="cookie-banner" class="fixed bottom-0 left-0 right-0 z-50 bg-void-light/95 backdrop-blur-md border-t border-amber/20 p-4 md:p-6 transform translate-y-full transition-transform duration-500" style="display: none;">
+    <div id="cookie-banner" class="fixed bottom-0 left-0 right-0 z-[60] bg-void-light/95 backdrop-blur-md border-t border-amber/20 p-4 md:p-6 transform translate-y-full transition-transform duration-500" style="display: none;">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
             <div class="text-ash text-sm flex-1">
                 <p>{{ __('Utilizamos cookies necessários para o funcionamento do site e cookies analíticos para melhorar a experiência. Consulta a nossa') }} <a href="{{ route('cookies', ['locale' => app()->getLocale()]) }}" class="text-amber hover:underline">{{ __('Política de Cookies') }}</a>.</p>

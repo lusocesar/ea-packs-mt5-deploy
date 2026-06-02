@@ -24,9 +24,9 @@ class DashboardController extends Controller
 
         $stats = [
             'purchases' => $orders->count(),
-            'downloads' => 0,
             'days_since_registration' => intval($user->created_at->diffInDays(now())),
             'active_license' => $orders->isNotEmpty(),
+            'downloads' => $licenses->sum('downloads_count'),
         ];
 
         return view('dashboard', compact('user', 'stats', 'orders', 'licenses'));

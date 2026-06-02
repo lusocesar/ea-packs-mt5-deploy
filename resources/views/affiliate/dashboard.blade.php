@@ -35,10 +35,37 @@
                     <input type="text" readonly value="{{ route('home', ['locale' => app()->getLocale()]) }}?ref={{ $affiliate->code }}"
                         class="flex-1 bg-void-light border border-amber/20 rounded px-4 py-3 text-bone text-sm font-mono focus:outline-none"
                         id="affiliate-link">
-                    <button onclick="navigator.clipboard.writeText(document.getElementById('affiliate-link').value); this.textContent='{{ __('Copiado!') }}'; setTimeout(() => this.textContent='{{ __('Copiar') }}', 2000);"
+                    <button onclick="copyAffiliateLink(this)"
                         class="btn-amber px-6 py-3 text-sm corner-cut">
                         {{ __('Copiar') }}
                     </button>
+                    <script>
+                        function copyAffiliateLink(btn) {
+                            const link = document.getElementById('affiliate-link').value;
+                            if (navigator.clipboard && navigator.clipboard.writeText) {
+                                navigator.clipboard.writeText(link).then(() => {
+                                    btn.textContent = '{{ __('Copiado!') }}';
+                                    setTimeout(() => btn.textContent = '{{ __('Copiar') }}', 2000);
+                                });
+                            } else {
+                                // Fallback for older browsers / non-secure contexts
+                                const ta = document.createElement('textarea');
+                                ta.value = link;
+                                ta.style.position = 'fixed';
+                                ta.style.opacity = '0';
+                                document.body.appendChild(ta);
+                                ta.select();
+                                try {
+                                    document.execCommand('copy');
+                                    btn.textContent = '{{ __('Copiado!') }}';
+                                    setTimeout(() => btn.textContent = '{{ __('Copiar') }}', 2000);
+                                } catch (e) {
+                                    alert('{{ __('Não foi possível copiar. Seleciona o texto manualmente.') }}');
+                                }
+                                document.body.removeChild(ta);
+                            }
+                        }
+                    </script>
                 </div>
                 <p class="text-ash-dark text-xs mt-3">{{ __('Partilha este link. Quando alguém comprar dentro de 60 dias, ganhas comissão.') }}</p>
             </div>

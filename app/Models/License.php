@@ -2,13 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class License extends Model
 {
-    use SoftDeletes;
+    /** @use HasFactory<\Database\Factories\LicenseFactory> */
+    use HasFactory, SoftDeletes;
     protected $fillable = [
         'user_id',
         'order_id',
@@ -21,6 +23,7 @@ class License extends Model
         'expires_at',
         'is_active',
         'is_built',
+        'downloads_count',
     ];
 
     protected $casts = [
@@ -31,6 +34,7 @@ class License extends Model
         'expires_at' => 'datetime',
         'is_active' => 'boolean',
         'is_built' => 'boolean',
+        'downloads_count' => 'integer',
     ];
 
     public function user(): BelongsTo

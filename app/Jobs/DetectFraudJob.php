@@ -24,12 +24,12 @@ class DetectFraudJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    // Thresholds conservadores — altos para evitar falsos positivos
-    const MIN_ACCOUNTS_FOR_SHARING = 3;      // Mínimo 3 contas DIFERENTES
-    const MIN_ATTEMPTS_FOR_SHARING = 5;      // Mínimo 5 tentativas rejeitadas
+    // Thresholds — balanceados para detetar fraude sem falsos positivos
+    const MIN_ACCOUNTS_FOR_SHARING = 2;      // Mínimo 2 contas DIFERENTES
+    const MIN_ATTEMPTS_FOR_SHARING = 3;      // Mínimo 3 tentativas rejeitadas
     const SHARING_WINDOW_HOURS = 24;         // Janela de 24 horas
 
-    const MIN_ATTEMPTS_FOR_BRUTE_FORCE = 20; // Mínimo 20 tentativas
+    const MIN_ATTEMPTS_FOR_BRUTE_FORCE = 10; // Mínimo 10 tentativas
     const BRUTE_FORCE_WINDOW_HOURS = 1;      // Janela de 1 hora
 
     const INACTIVE_DAYS_THRESHOLD = 90;      // 90 dias sem atividade

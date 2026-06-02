@@ -35,26 +35,13 @@ class RegisteredUserController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'terms_accepted' => ['required', 'accepted'],
-            'billing_name' => ['nullable', 'string', 'max:255'],
-            'billing_address_line1' => ['nullable', 'string', 'max:255'],
-            'billing_address_line2' => ['nullable', 'string', 'max:255'],
-            'billing_city' => ['nullable', 'string', 'max:255'],
-            'billing_postal_code' => ['nullable', 'string', 'max:20'],
-            'billing_country' => ['nullable', 'string', 'size:2'],
-            'billing_vat_id' => ['nullable', 'string', 'max:50'],
         ]);
 
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'billing_name' => $request->billing_name,
-            'billing_address_line1' => $request->billing_address_line1,
-            'billing_address_line2' => $request->billing_address_line2,
-            'billing_city' => $request->billing_city,
-            'billing_postal_code' => $request->billing_postal_code,
-            'billing_country' => $request->billing_country,
-            'billing_vat_id' => $request->billing_vat_id,
+            'terms_accepted_at' => now(),
         ]);
 
         event(new Registered($user));

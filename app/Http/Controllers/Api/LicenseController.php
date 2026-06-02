@@ -26,8 +26,8 @@ class LicenseController extends Controller
 
         if ($validator->fails()) {
             return response()->json([
-                'status' => 'invalid',
-                'message' => 'Parâmetros inválidos',
+                's' => 'x',
+                'm' => 'Parâmetros inválidos',
                 'errors' => $validator->errors(),
             ], 422);
         }
@@ -40,30 +40,33 @@ class LicenseController extends Controller
 
         if ($banned) {
             return response()->json([
-                'status' => 'banned',
-                'message' => 'Conta ou broker banido permanentemente do sistema',
-                'banned_type' => $banned['type'],
-                'banned_value' => $banned['value'],
+                's' => 'b',
+                'm' => 'Conta ou broker banido permanentemente do sistema',
             ]);
         }
 
         $license = License::where('license_key', $request->input('license_key'))
-            ->where('is_active', true)
             ->with('product')
             ->first();
 
         if (! $license) {
             return response()->json([
-                'status' => 'invalid',
-                'message' => 'Licença não encontrada ou revogada',
+                's' => 'i',
+                'm' => 'Licença não encontrada',
+            ]);
+        }
+
+        if (! $license->is_active) {
+            return response()->json([
+                's' => 'r',
+                'm' => 'Licença revogada',
             ]);
         }
 
         if ($license->is_expired) {
             return response()->json([
-                'status' => 'expired',
-                'message' => 'Licença expirada',
-                'expires_at' => $license->expires_at?->toIso8601String(),
+                's' => 'e',
+                'm' => 'Licença expirada',
             ]);
         }
 
@@ -78,8 +81,8 @@ class LicenseController extends Controller
             ]);
 
             return response()->json([
-                'status' => 'invalid_product',
-                'message' => 'Produto não corresponde a esta licença',
+                's' => 'i',
+                'm' => 'Produto não corresponde a esta licença',
             ]);
         }
 
@@ -97,9 +100,8 @@ class LicenseController extends Controller
             ]);
 
             return response()->json([
-                'status' => 'invalid_account',
-                'message' => 'Conta MT5 não autorizada para esta licença',
-                'authorized_accounts' => $authorizedAccounts,
+                's' => 'i',
+                'm' => 'Conta MT5 não autorizada para esta licença',
             ]);
         }
 
@@ -126,9 +128,8 @@ class LicenseController extends Controller
                 ]);
 
                 return response()->json([
-                    'status' => 'invalid_broker',
-                    'message' => 'Broker/servidor não autorizado para esta licença',
-                    'authorized_brokers' => $authorizedBrokers,
+                    's' => 'i',
+                    'm' => 'Broker/servidor não autorizado para esta licença',
                 ]);
             }
         }
@@ -146,10 +147,9 @@ class LicenseController extends Controller
         ]);
 
         return response()->json([
-            'status' => 'valid',
-            'message' => 'Licença válida',
-            'expires_at' => $license->expires_at?->toIso8601String(),
-            'product' => $license->product->localized_name ?? $license->product->name,
+            's' => 'v',
+            'e' => $license->expires_at?->toIso8601String(),
+            'p' => $license->product->localized_name ?? $license->product->name,
         ]);
     }
 
@@ -165,8 +165,8 @@ class LicenseController extends Controller
 
         if ($validator->fails()) {
             return response()->json([
-                'status' => 'error',
-                'message' => 'Parâmetros inválidos',
+                's' => 'x',
+                'm' => 'Parâmetros inválidos',
             ], 422);
         }
 
@@ -177,21 +177,25 @@ class LicenseController extends Controller
 
         if ($banned) {
             return response()->json([
-                'status' => 'banned',
-                'message' => 'Conta banida permanentemente do sistema',
-                'banned_type' => $banned['type'],
-                'banned_value' => $banned['value'],
+                's' => 'b',
+                'm' => 'Conta banida permanentemente do sistema',
             ]);
         }
 
         $license = License::where('license_key', $request->input('license_key'))
-            ->where('is_active', true)
             ->first();
 
         if (! $license) {
             return response()->json([
-                'status' => 'invalid',
-                'message' => 'Licença não encontrada',
+                's' => 'i',
+                'm' => 'Licença não encontrada',
+            ]);
+        }
+
+        if (! $license->is_active) {
+            return response()->json([
+                's' => 'r',
+                'm' => 'Licença revogada',
             ]);
         }
 
@@ -201,9 +205,8 @@ class LicenseController extends Controller
         // Already activated on a different account?
         if (! empty($authorizedAccounts) && ! in_array($requestedAccount, $authorizedAccounts, true)) {
             return response()->json([
-                'status' => 'already_activated',
-                'message' => 'Licença já ativada noutra(s) conta(s)',
-                'authorized_accounts' => $authorizedAccounts,
+                's' => 'a',
+                'm' => 'Licença já ativada noutra(s) conta(s)',
             ]);
         }
 
@@ -217,8 +220,8 @@ class LicenseController extends Controller
         }
 
         return response()->json([
-            'status' => 'activated',
-            'message' => 'Licença ativada com sucesso',
+            's' => 'v',
+            'm' => 'Licença ativada com sucesso',
         ]);
     }
 
@@ -230,7 +233,7 @@ class LicenseController extends Controller
         $license = License::where('license_key', $licenseKey)->first();
 
         if (! $license) {
-            return response()->json(['status' => 'not_found'], 404);
+            return response()->json(['s' => 'i', 'm' => 'Not found'], 404);
         }
 
         $license->update([
@@ -238,9 +241,8 @@ class LicenseController extends Controller
         ]);
 
         return response()->json([
-            'status' => 'revoked',
-            'message' => 'Licença revogada com sucesso',
-            'license_key' => $license->license_key,
+            's' => 'v',
+            'm' => 'Licença revogada com sucesso',
         ]);
     }
 
@@ -254,24 +256,15 @@ class LicenseController extends Controller
             ->first();
 
         if (! $license) {
-            return response()->json(['status' => 'not_found'], 404);
+            return response()->json(['s' => 'i', 'm' => 'Not found'], 404);
         }
 
         return response()->json([
-            'license_key' => $license->license_key,
-            'is_active' => $license->is_active,
-            'is_expired' => $license->is_expired,
-            'account_numbers' => $license->account_numbers,
-            'activated_at' => $license->activated_at?->toIso8601String(),
-            'expires_at' => $license->expires_at?->toIso8601String(),
-            'last_seen_at' => $license->last_seen_at?->toIso8601String(),
-            'product' => $license->product->localized_name ?? $license->product->name,
-            'recent_activations' => $license->activations->map(fn($a) => [
-                'account' => $a->account_number,
-                'status' => $a->status,
-                'ip' => $a->ip_address,
-                'at' => $a->created_at->toIso8601String(),
-            ]),
+            'k' => $license->license_key,
+            'a' => $license->is_active,
+            'e' => $license->is_expired,
+            'n' => $license->account_numbers,
+            'p' => $license->product->localized_name ?? $license->product->name,
         ]);
     }
 }

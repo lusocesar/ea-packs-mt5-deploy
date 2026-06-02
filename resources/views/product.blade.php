@@ -143,7 +143,7 @@
 
                 <!-- Right: Buy Box (sticky) -->
                 <div class="lg:col-span-2">
-                    <div class="sticky top-24">
+                    <div class="lg:sticky lg:top-24">
                         <div class="card-featured p-8 corner-cut">
                             <div class="mb-6">
                                 <span class="font-mono text-xs text-ash-dark uppercase tracking-widest">{{ __('Investimento em Equipamento') }}</span>
@@ -166,18 +166,18 @@
                                 </div>
                             </div>
 
-                            <div class="border border-blood/30 bg-blood/5 p-3 rounded mb-4">
-                                <p class="text-blood text-xs leading-relaxed">
-                                    <strong>{{ __('Aviso de Risco:') }}</strong> {{ __('O trading envolve risco significativo de perda. Os resultados passados não garantem resultados futuros. Esta não é uma oferta de investimento. Só deves operar com capital que podes perder.') }}
-                                </p>
-                            </div>
-
                             <a href="{{ route('checkout', ['locale' => app()->getLocale(), 'slug' => $pack]) }}" class="block w-full text-center btn-amber py-4 text-sm corner-cut mb-4">
                                 {{ __('Equipar-me Agora') }}
                             </a>
 
-                            <div class="text-center">
+                            <div class="text-center mb-4">
                                 <p class="text-xs text-ash-dark font-mono">{{ __('Pagamento seguro via Stripe') }}</p>
+                            </div>
+
+                            <div class="border border-blood/30 bg-blood/5 p-3 corner-cut mb-4">
+                                <p class="text-blood text-xs leading-relaxed">
+                                    <strong>{{ __('Aviso de Risco:') }}</strong> {{ __('O trading envolve risco significativo de perda. Os resultados passados não garantem resultados futuros. Esta não é uma oferta de investimento. Só deves operar com capital que podes perder.') }}
+                                </p>
                             </div>
 
                             <div class="mt-6 pt-6 border-t border-amber/10">

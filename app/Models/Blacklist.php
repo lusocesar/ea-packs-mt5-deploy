@@ -19,7 +19,7 @@ class Blacklist extends Model
         'banned_at' => 'datetime',
     ];
 
-    public function banner(): BelongsTo
+    public function bannedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'banned_by');
     }
@@ -33,15 +33,35 @@ class Blacklist extends Model
 
     public static function check(array $values): ?array
     {
+        $types = [];
+        $vals = [];
+
         foreach ($values as $type => $value) {
-            if (empty($value)) continue;
-            if (self::isBanned($type, $value)) {
-                return [
-                    'type' => $type,
-                    'value' => $value,
-                ];
+            if (! empty($value)) {
+                $types[] = $type;
+                $vals[] = $value;
             }
         }
+
+        if (empty($types)) {
+            return null;
+        }
+
+        $match = self::where(function ($query) use ($types, $vals) {
+            foreach ($types as $i => $type) {
+                $query->orWhere(function ($q) use ($type, $vals, $i) {
+                    $q->where('type', $type)->where('value', $vals[$i]);
+                });
+            }
+        })->first();
+
+        if ($match) {
+            return [
+                'type' => $match->type,
+                'value' => $match->value,
+            ];
+        }
+
         return null;
     }
 }

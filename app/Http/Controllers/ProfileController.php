@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\LicenseActivation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -44,7 +45,7 @@ class ProfileController extends Controller
     {
         $user = $request->user();
         $licenses = $user->licenses()->with('product')->get();
-        $activations = \App\Models\LicenseActivation::whereIn('license_id', $licenses->pluck('id'))->get();
+        $activations = LicenseActivation::whereIn('license_id', $licenses->pluck('id'))->get();
 
         return response()->json([
             'export_date' => now()->toIso8601String(),

@@ -47,7 +47,7 @@
                             @method('PATCH')
 
                             <label class="block font-mono text-xs text-ash-dark uppercase tracking-widest mb-2">{{ __('Número da tua Conta MT5') }}</label>
-                            <input type="text" name="account_number" required pattern="\d+"
+                            <input type="text" name="account_number" required pattern="\d+" title="Apenas números são permitidos. Ex: 12345678"
                                 class="w-full bg-void border border-amber/20 rounded px-4 py-3 text-bone placeholder-ash-dark focus:border-amber focus:outline-none mb-3"
                                 placeholder="Ex: 12345678">
                             <p class="text-ash text-xs mb-4">{{ __('Abre o MT5 → a conta está no canto superior. Só dígitos.') }}</p>
