@@ -1,0 +1,31 @@
+# Otimizado para AWS t3.micro (1GB RAM)
+# Single-stage build para economizar memória
+FROM php:8.4-fpm-alpine
+
+RUN apk add --no-cache \
+    bash curl git unzip zip \
+    libzip-dev oniguruma-dev \
+    libxml2-dev curl-dev openssl-dev icu-dev sqlite-dev \
+    fcgi supervisor
+
+RUN docker-php-ext-install bcmath intl pdo_sqlite zip
+
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+COPY . .
+
+# Build assets (usa Node do host ou copia assets pré-compilados)
+# Para AWS, fazemos build local e copiamos os ficheiros
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+
+# Criar SQLite e permissões
+RUN touch database/database.sqlite && \
+    chmod -R 775 storage bootstrap/cache database
+
+# Configurar supervisor para correr app + queue worker
+COPY docker/supervisord.aws.conf /etc/supervisor/conf.d/supervisord.conf
+
+EXPOSE 9000
+
+CMD ["supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]

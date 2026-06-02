@@ -1,0 +1,54 @@
+# Otimizado para AWS t3.micro (1GB RAM) - Free Tier
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.aws
+    container_name: eapacksmt5-app
+    restart: unless-stopped
+    volumes:
+      - sqlite-data:/app/database
+      - app-storage:/app/storage
+    env_file:
+      - ../.env.production
+    networks:
+      - eapacksmt5
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: eapacksmt5-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy-data:/data
+      - caddy-config:/config
+      - app-storage:/app/storage
+    networks:
+      - eapacksmt5
+    depends_on:
+      - app
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+        reservations:
+          memory: 64M
+
+volumes:
+  sqlite-data:
+  app-storage:
+  caddy-data:
+  caddy-config:
+
+networks:
+  eapacksmt5:
+    driver: bridge
