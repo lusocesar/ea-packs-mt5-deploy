@@ -110,6 +110,12 @@ Route::prefix('{locale}')
 // Stripe webhook (outside locale prefix)
 Route::post('/stripe/webhook', [CheckoutController::class, 'webhook'])->name('stripe.webhook');
 
+// Health check (outside locale prefix)
+Route::get('/health', \App\Http\Controllers\HealthController::class)->name('health');
+
+// Sitemap
+Route::get('/sitemap.xml', \App\Http\Controllers\SitemapController::class)->name('sitemap');
+
 // Redirect root to detected locale
 Route::get('/', function (\Illuminate\Http\Request $request) {
     $supported = ['pt', 'pt-BR', 'en', 'es', 'ar', 'ru', 'zh', 'zh-HK', 'ja', 'tr'];

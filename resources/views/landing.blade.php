@@ -1,4 +1,7 @@
 <x-app-layout>
+    @section('title', 'EApacksMT5 — Bots Profissionais para MetaTrader 5')
+    @section('meta_description', 'Bots de trading algorítmico para MT5 com licenças vitalícias. Alta taxa de acerto, backtests validados, suporte prioritário.')
+
     @php
         $landingPacks = App\Models\Product::where('is_active', true)->whereIn('slug', ['pack-starter', 'pack-trader', 'pack-pro'])->orderBy('price_cents')->get()->keyBy('slug');
         $landingPrices = [

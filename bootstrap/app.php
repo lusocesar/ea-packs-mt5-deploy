@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(App\Http\Middleware\SetLocale::class);
         $middleware->append(App\Http\Middleware\SecurityHeaders::class);
         $middleware->append(App\Http\Middleware\TrackAffiliate::class);
+        $middleware->append(App\Http\Middleware\TrackPageView::class);
         $middleware->alias([
             'purchased' => App\Http\Middleware\EnsureProductPurchased::class,
             'apikey' => App\Http\Middleware\VerifyApiKey::class,

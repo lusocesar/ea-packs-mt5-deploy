@@ -9,6 +9,7 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Stripe\Stripe;
 use Stripe\Checkout\Session;
 
@@ -39,6 +40,7 @@ class CheckoutController extends Controller
     {
         $key = config('services.stripe.secret');
         if (!$key || str_contains($key, 'placeholder') || str_contains($key, 'sk_test_***') || strlen($key) <= 20) {
+            Log::warning('Checkout bloqueado: Stripe key inválida ou não configurada', ['user_id' => Auth::id(), 'product_slug' => $slug]);
             return redirect()->route('products', ['locale' => $locale])
                 ->with('warning', __('O sistema de pagamento está temporariamente indisponível. Contacta o suporte para alternativas.'));
         }
@@ -100,6 +102,14 @@ class CheckoutController extends Controller
             'affiliate_id' => $affiliate?->id,
             'affiliate_code_used' => $affiliateCode,
             'affiliate_commission_cents' => $commissionCents,
+        ]);
+
+        Log::info('Checkout iniciado', [
+            'order_id' => $order->id,
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+            'stripe_session' => $session->id,
+            'affiliate_id' => $affiliate?->id,
         ]);
 
         return redirect($session->url);
@@ -183,7 +193,17 @@ class CheckoutController extends Controller
 
         if ($event->type === 'checkout.session.completed') {
             $session = $event->data->object;
-            $this->fulfillOrder($session->id);
+            Log::info('Stripe webhook: checkout.session.completed', ['session_id' => $session->id]);
+            try {
+                $this->fulfillOrder($session->id);
+            } catch (\Exception $e) {
+                Log::error('Stripe webhook: falha no fulfillOrder', [
+                    'session_id' => $session->id,
+                    'error' => $e->getMessage(),
+                ]);
+                // Return 200 to prevent Stripe retries
+                return response('Webhook received but fulfillment failed', 200);
+            }
         }
 
         return response('Webhook handled', 200);
@@ -198,7 +218,13 @@ class CheckoutController extends Controller
             ->where('stripe_session_id', $sessionId)
             ->first();
 
-        if (! $order || $order->status === 'paid') {
+        if (! $order) {
+            Log::warning('FulfillOrder: order não encontrado', ['session_id' => $sessionId]);
+            return;
+        }
+
+        if ($order->status === 'paid') {
+            Log::info('FulfillOrder: order já pago', ['order_id' => $order->id]);
             return;
         }
 

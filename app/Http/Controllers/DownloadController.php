@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\License;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class DownloadController extends Controller
 {
@@ -21,6 +22,12 @@ class DownloadController extends Controller
             ->exists();
 
         if (! $hasOrder) {
+            Log::warning('Download: tentativa sem compra', [
+                'user_id' => $user->id,
+                'product_id' => $productId,
+                'filename' => $filename,
+                'ip' => $request->ip(),
+            ]);
             abort(403);
         }
 
@@ -34,6 +41,10 @@ class DownloadController extends Controller
             ->first();
 
         if (! $license) {
+            Log::warning('Download: tentativa sem licença', [
+                'user_id' => $user->id,
+                'product_id' => $productId,
+            ]);
             return redirect()->route('dashboard', ['locale' => $locale])
                 ->with('warning', __('Precisas de gerar uma licença e associar uma conta MT5.'));
         }
@@ -60,6 +71,11 @@ class DownloadController extends Controller
         }
 
         if (! file_exists($path)) {
+            Log::error('Download: ficheiro não encontrado', [
+                'user_id' => $user->id,
+                'license_id' => $license->id,
+                'path' => $path,
+            ]);
             abort(404);
         }
 
@@ -72,6 +88,12 @@ class DownloadController extends Controller
 
         // Increment download counter
         $license->increment('downloads_count');
+
+        Log::info('Download: sucesso', [
+            'user_id' => $user->id,
+            'license_id' => $license->id,
+            'filename' => $safeFilename,
+        ]);
 
         return response()->download($path, $safeFilename, [
             'Content-Type' => $contentType,

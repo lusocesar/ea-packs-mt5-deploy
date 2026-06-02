@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
@@ -88,6 +89,11 @@ class SocialAuthController extends Controller
         try {
             $socialUser = Socialite::driver($provider)->user();
         } catch (\Exception $e) {
+            Log::warning('Social auth: falha no callback', [
+                'provider' => $provider,
+                'error' => $e->getMessage(),
+                'ip' => request()->ip(),
+            ]);
             return redirect()
                 ->route('login')
                 ->with('status', __('Falha na autenticação com :provider. Tenta novamente.', ['provider' => self::PROVIDER_LABELS[$provider] ?? $provider]));
@@ -133,6 +139,12 @@ class SocialAuthController extends Controller
                 'avatar' => $socialUser->getAvatar(),
                 'email_verified_at' => now(),
                 // terms_accepted_at stays null — middleware will force acceptance
+            ]);
+
+            Log::info('Social auth: novo user criado', [
+                'user_id' => $user->id,
+                'provider' => $provider,
+                'email' => $email,
             ]);
         }
 

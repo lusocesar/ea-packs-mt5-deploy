@@ -11,7 +11,14 @@
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
-    <title>{{ __('EApacksMT5') }}</title>
+    <title>@yield('title', 'EApacksMT5')</title>
+    <meta name="description" content="@yield('meta_description', 'Bots profissionais para MetaTrader 5. Licenças vitalícias, alta taxa de acerto.')">
+    <meta property="og:title" content="@yield('title', 'EApacksMT5')">
+    <meta property="og:description" content="@yield('meta_description', 'Bots profissionais para MetaTrader 5.')">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta name="twitter:card" content="summary">
+    <link rel="canonical" href="{{ url()->current() }}">
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800|playfair-display:400,700,900,400i|jetbrains-mono:400,500,700&display=swap" rel="stylesheet" />
     @if(in_array(app()->getLocale(), ['ar', 'ru']))

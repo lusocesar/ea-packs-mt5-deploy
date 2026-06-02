@@ -8,6 +8,7 @@ use App\Models\License;
 use App\Models\LicenseActivation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
 class LicenseController extends Controller
@@ -39,6 +40,11 @@ class LicenseController extends Controller
         ]);
 
         if ($banned) {
+            Log::warning('License validation: blacklist hit', [
+                'type' => $banned['type'],
+                'value' => $banned['value'],
+                'ip' => $request->ip(),
+            ]);
             return response()->json([
                 's' => 'b',
                 'm' => 'Conta ou broker banido permanentemente do sistema',
@@ -50,6 +56,10 @@ class LicenseController extends Controller
             ->first();
 
         if (! $license) {
+            Log::info('License validation: licença não encontrada', [
+                'license_key' => $request->input('license_key'),
+                'ip' => $request->ip(),
+            ]);
             return response()->json([
                 's' => 'i',
                 'm' => 'Licença não encontrada',
@@ -57,6 +67,11 @@ class LicenseController extends Controller
         }
 
         if (! $license->is_active) {
+            Log::info('License validation: licença revogada', [
+                'license_id' => $license->id,
+                'license_key' => $license->license_key,
+                'ip' => $request->ip(),
+            ]);
             return response()->json([
                 's' => 'r',
                 'm' => 'Licença revogada',
@@ -64,6 +79,10 @@ class LicenseController extends Controller
         }
 
         if ($license->is_expired) {
+            Log::info('License validation: licença expirada', [
+                'license_id' => $license->id,
+                'license_key' => $license->license_key,
+            ]);
             return response()->json([
                 's' => 'e',
                 'm' => 'Licença expirada',
@@ -78,6 +97,13 @@ class LicenseController extends Controller
                 'ip_address' => $request->ip(),
                 'status' => 'rejected',
                 'user_agent' => $request->userAgent(),
+            ]);
+
+            Log::warning('License validation: produto incorreto', [
+                'license_id' => $license->id,
+                'expected_product' => $license->product_id,
+                'received_product' => $request->input('product_id'),
+                'ip' => $request->ip(),
             ]);
 
             return response()->json([
@@ -97,6 +123,13 @@ class LicenseController extends Controller
                 'ip_address' => $request->ip(),
                 'status' => 'rejected',
                 'user_agent' => $request->userAgent(),
+            ]);
+
+            Log::warning('License validation: conta não autorizada', [
+                'license_id' => $license->id,
+                'account' => $requestedAccount,
+                'authorized' => $authorizedAccounts,
+                'ip' => $request->ip(),
             ]);
 
             return response()->json([
@@ -127,6 +160,13 @@ class LicenseController extends Controller
                     'user_agent' => $request->userAgent(),
                 ]);
 
+                Log::warning('License validation: broker não autorizado', [
+                    'license_id' => $license->id,
+                    'broker' => $requestedBroker,
+                    'authorized' => $authorizedBrokers,
+                    'ip' => $request->ip(),
+                ]);
+
                 return response()->json([
                     's' => 'i',
                     'm' => 'Broker/servidor não autorizado para esta licença',
@@ -144,6 +184,12 @@ class LicenseController extends Controller
             'ip_address' => $request->ip(),
             'status' => 'validated',
             'user_agent' => $request->userAgent(),
+        ]);
+
+        Log::info('License validation: sucesso', [
+            'license_id' => $license->id,
+            'account' => $requestedAccount,
+            'ip' => $request->ip(),
         ]);
 
         return response()->json([

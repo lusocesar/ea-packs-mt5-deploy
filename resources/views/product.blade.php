@@ -1,4 +1,7 @@
 <x-app-layout>
+    @section('title', ($product->{'name_' . app()->getLocale()} ?? $product->name_pt) . ' — EApacksMT5')
+    @section('meta_description', Str::limit($product->{'description_' . app()->getLocale()} ?? $product->description_pt, 160))
+
     @php
         $product = App\Models\Product::where('slug', $pack)->firstOrFail();
         $locale = app()->getLocale();
