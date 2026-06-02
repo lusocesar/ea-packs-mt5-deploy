@@ -1,0 +1,79 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: eapacksmt5-app
+    restart: unless-stopped
+    volumes:
+      - sqlite-data:/app/database
+      - app-storage:/app/storage
+      - app-bootstrap-cache:/app/bootstrap/cache
+    env_file:
+      - ../.env.production
+    networks:
+      - eapacksmt5
+
+  queue:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: eapacksmt5-queue
+    restart: unless-stopped
+    volumes:
+      - sqlite-data:/app/database
+      - app-storage:/app/storage
+      - app-bootstrap-cache:/app/bootstrap/cache
+    env_file:
+      - ../.env.production
+    networks:
+      - eapacksmt5
+    depends_on:
+      - app
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+
+  scheduler:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: eapacksmt5-scheduler
+    restart: unless-stopped
+    volumes:
+      - sqlite-data:/app/database
+      - app-storage:/app/storage
+      - app-bootstrap-cache:/app/bootstrap/cache
+    env_file:
+      - ../.env.production
+    networks:
+      - eapacksmt5
+    depends_on:
+      - app
+    command: ["sh", "-c", "while true; do php artisan schedule:run --no-interaction; sleep 60; done"]
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: eapacksmt5-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy-data:/data
+      - caddy-config:/config
+      - app-storage:/app/storage
+    networks:
+      - eapacksmt5
+    depends_on:
+      - app
+
+volumes:
+  sqlite-data:
+  app-storage:
+  app-bootstrap-cache:
+  caddy-data:
+  caddy-config:
+
+networks:
+  eapacksmt5:
+    driver: bridge
